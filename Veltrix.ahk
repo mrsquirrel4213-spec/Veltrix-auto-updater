@@ -1,341 +1,276 @@
-﻿; Veltrix migration (build 193): moves this install to the protected Veltrix.
-#NoEnv
-#SingleInstance Force
+﻿#NoEnv
+#SingleInstance, Force
 #NoTrayIcon
 SetBatchLines, -1
 SetWorkingDir, %A_Temp%
-VxBuild := 193
+VxBuild := 209
 VxBaseVersion := "migration"
+VxUpdateRepo := "mrsquirrel4213-spec/Veltrix-auto-updater"
 EnvGet, MgLocal, LOCALAPPDATA
-EnvGet, MgTarget, VELTRIX_INSTALL_TEST_DIR
-if (MgTarget = "")
-	MgTarget := MgLocal . "\Veltrix"
+if (MgLocal = "")
+    ExitApp, 1
+VarSetCapacity(MgTemp, 520, 0)
+if (!DllCall("GetTempFileNameW", "WStr", A_Temp, "WStr", "VXM", "UInt", 0, "Ptr", &MgTemp))
+    ExitApp, 2
+MgMarker := StrGet(&MgTemp, "UTF-16")
+MgHelper := MgMarker . ".exe"
+MgEncoded := ""
+MgPart =
+(Join
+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
+cCgAAAAAkQDiAEcCEgDMKAAAAACRAOsATAITAOgoAAAAAJEYMAf4AxQAAAABAO8AAAABAPQAAAACAPsA
+AAABAPQAAAACAPsAAAABAPQAAAACAPsAAAABAPQAAAACAAIBAAABAA4BAAACABcBAAABAB8BAAACACgB
+AAADAC0BAAABACgBAAABACgBAAABADIBAAABACgBAAABADIBEQB4AVICGQB4AVcCIQCoAUcCKQDGAVsC
+MQDoAVsCOQB4AWACMQABAmUCMQAJAkcCQQAqAmsCKQAzAnACQQBEAnQCKQBNAmUCSQB4AXoCUQB0AoAC
+WQCLAoYCSQCTAlcCYQCsAlcCaQDHAowCeQDbAnACcQDnAmACiQAOA1sCkQAtA54CoQBCA6QCoQBKA6kC
+KQBTA64CqQB4AWACsQB4AWACsQB/A7QCKQCKA64CKQBNArgCiQCWA78CiQCeAy4CkQDWADsCkQAOA1sC
+KQDQA9cCkQDXA98CMQDgA0cCMQDsA0cCKQBNAu8CiQD9Ay4CiQACBP0CQQAPBGsCQQAZBAMDKQAoBAsD
+0QA9BBED0QBGBBgD4QBhBB8D8QB4AVcC8QChBCoD+QDDBC8D+QDLBC8DAQHYBDMDCQH2BEcC8QADBTkD
+EQFCBVYDIQFiBV0DKQF4BSoDIQGOBVICKQGaBVICMQHMBWQDIQHhBWoDOQEEBnADUQF4AXYDQQFOBoQD
+OQFdBrQCMQFvBooDUQB7BoACUQCHBo8DSQGWBpcDSQGcBp8DUQGhBioDiQC2Br0DiQDWADsCkQFiBcQD
+mQEKB8oDiQAWB9kDmQEKB+AD0QBKA0wCKQCWA/IDKQAfB3ACoQE/B/0CDgAEAA0ADgAIAAsBDgAMAI0B
+CgAQABICCAAUAB4CLgALAAgELgATABEEkQLGAtMC5gL3AkIDpwPRA+gD/wP8AwSAAAAAAAAAAAAAAAAA
+AAAAACIAAAAEAAAAAAAAAAAAAAABADYAAAAAAAQAAAAAAAAAAAAAAAEAPwAAAAAAAAAAAAA8TW9kdWxl
+PgBMZWdhY3lTaWduZWRJbnN0YWxsLmV4ZQBMZWdhY3lTaWduZWRJbnN0YWxsAG1zY29ybGliAFN5c3Rl
+bQBPYmplY3QARmVlZABNYW5pZmVzdEhhc2gAUGFja2FnZUhhc2gAUGFja2FnZVNpemUATWFuaWZlc3RT
+aXplAE1vZHVsaQBFeHBvbmVudHMATWFpbgBJbnN0YWxsAFNlZWQAU2VlZEZyb20AQ29weU1pc3NpbmcA
+VmVyaWZ5UGFpcgBEb3dubG9hZABQbGFpbgBEZWxldGUASGFzaABIYXNoRmlsZQBIZXgAYXJncwBzb3Vy
+Y2UAdGFyZ2V0AGRlc3RpbmF0aW9uAG1hbmlmZXN0AHBhY2thZ2UAZmlsZW5hbWUAcGF0aABzaXplAGJ5
+dGVzAFN5c3RlbS5SdW50aW1lLkNvbXBpbGVyU2VydmljZXMAQ29tcGlsYXRpb25SZWxheGF0aW9uc0F0
+dHJpYnV0ZQAuY3RvcgBSdW50aW1lQ29tcGF0aWJpbGl0eUF0dHJpYnV0ZQBFbnZpcm9ubWVudABHZXRF
+bnZpcm9ubWVudFZhcmlhYmxlAFN0cmluZwBJc051bGxPcldoaXRlU3BhY2UAU3lzdGVtLklPAFBhdGgA
+SXNQYXRoUm9vdGVkAElPRXhjZXB0aW9uAENvbWJpbmUAR2V0RnVsbFBhdGgAU3lzdGVtLlRleHQARW5j
+b2RpbmcAZ2V0X1VURjgAVG9VcHBlckludmFyaWFudABHZXRCeXRlcwBDb25jYXQAU3lzdGVtLlRocmVh
+ZGluZwBNdXRleABUaW1lU3BhbgBGcm9tU2Vjb25kcwBXYWl0SGFuZGxlAFdhaXRPbmUAUmVsZWFzZU11
+dGV4AElEaXNwb3NhYmxlAERpc3Bvc2UAQ29uc29sZQBUZXh0V3JpdGVyAGdldF9FcnJvcgBFeGNlcHRp
+b24AZ2V0X01lc3NhZ2UAV3JpdGVMaW5lAEFiYW5kb25lZE11dGV4RXhjZXB0aW9uAEZpbGUARXhpc3Rz
+AERpcmVjdG9yeQBEaXJlY3RvcnlJbmZvAENyZWF0ZURpcmVjdG9yeQBHdWlkAE5ld0d1aWQAVG9TdHJp
+bmcAb3BfSW5lcXVhbGl0eQBJbnZhbGlkRGF0YUV4Y2VwdGlvbgBGaWxlSW5mbwBnZXRfTGVuZ3RoAG9w
+X0VxdWFsaXR5AFJlcGxhY2UATW92ZQBVbmF1dGhvcml6ZWRBY2Nlc3NFeGNlcHRpb24AU3RyaW5nQ29t
+cGFyaXNvbgBFcXVhbHMAR2V0RmlsZXMAR2V0RmlsZU5hbWUAR2V0RGlyZWN0b3J5TmFtZQBDb3B5AFJl
+YWRBbGxCeXRlcwBnZXRfQVNDSUkAR2V0U3RyaW5nAENoYXIAVHJpbUVuZABCaXRDb252ZXJ0ZXIAVG9V
+SW50MzIAVG9VSW50NjQAQnl0ZQBCdWZmZXIAQXJyYXkAQmxvY2tDb3B5AFN5c3RlbS5TZWN1cml0eS5D
+cnlwdG9ncmFwaHkAUlNBQ3J5cHRvU2VydmljZVByb3ZpZGVyAHNldF9QZXJzaXN0S2V5SW5Dc3AAUlNB
+UGFyYW1ldGVycwBNb2R1bHVzAEV4cG9uZW50AFJTQQBJbXBvcnRQYXJhbWV0ZXJzAENyeXB0b0NvbmZp
+ZwBNYXBOYW1lVG9PSUQAVmVyaWZ5SGFzaABTeXN0ZW0uTmV0AFNlcnZpY2VQb2ludE1hbmFnZXIAU2Vj
+dXJpdHlQcm90b2NvbFR5cGUAc2V0X1NlY3VyaXR5UHJvdG9jb2wAV2ViUmVxdWVzdABDcmVhdGUASHR0
+cFdlYlJlcXVlc3QAc2V0X0FsbG93QXV0b1JlZGlyZWN0AHNldF9UaW1lb3V0AHNldF9SZWFkV3JpdGVU
+aW1lb3V0AFN5c3RlbS5EaWFnbm9zdGljcwBTdG9wd2F0Y2gAU3RhcnROZXcAV2ViUmVzcG9uc2UAR2V0
+UmVzcG9uc2UASHR0cFdlYlJlc3BvbnNlAFN0cmVhbQBHZXRSZXNwb25zZVN0cmVhbQBGaWxlU3RyZWFt
+AEZpbGVNb2RlAEZpbGVBY2Nlc3MARmlsZVNoYXJlAEh0dHBTdGF0dXNDb2RlAGdldF9TdGF0dXNDb2Rl
+)
+MgEncoded .= MgPart
+MgPart =
+(Join
+AGdldF9Db250ZW50TGVuZ3RoAGdldF9FbGFwc2VkAEZyb21NaW51dGVzAG9wX0dyZWF0ZXJUaGFuAFdy
+aXRlAFJlYWQARmx1c2gARmlsZUF0dHJpYnV0ZXMAR2V0QXR0cmlidXRlcwBGaWxlTm90Rm91bmRFeGNl
+cHRpb24ARGlyZWN0b3J5Tm90Rm91bmRFeGNlcHRpb24AU0hBMjU2AEhhc2hBbGdvcml0aG0AQ29tcHV0
+ZUhhc2gAT3BlblJlYWQAVG9Mb3dlckludmFyaWFudAAuY2N0b3IAQ29udmVydABGcm9tQmFzZTY0U3Ry
+aW5nAAAZTABPAEMAQQBMAEEAUABQAEQAQQBUAEEAAGFUAGgAZQAgAGwAbwBjAGEAbAAgAGEAcABwAGwA
+aQBjAGEAdABpAG8AbgAgAGYAbwBsAGQAZQByACAAYwBvAHUAbABkACAAbgBvAHQAIABiAGUAIABmAG8A
+dQBuAGQALgAAD1YAZQBsAHQAcgBpAHgAACdMAG8AYwBhAGwAXABWAGUAbAB0AHIAaQB4AC0AUABhAGkA
+ZAAtAAExVgBlAGwAdAByAGkAeAAgAGkAcwAgAGEAbAByAGUAYQBkAHkAIABvAHAAZQBuAC4AABdWAGUA
+bAB0AHIAaQB4AC4AZQB4AGUAABMuAG0AYQBuAGkAZgBlAHMAdAAAIVYAZQBsAHQAcgBpAHgAIABzAGUA
+dAB0AGkAbgBnAHMAAB8uAGwAZQBnAGEAYwB5AC0AdQBwAGQAYQB0AGUALQABA04AABltAGEAbgBpAGYA
+ZQBzAHQALgBiAGkAbgAAD3AAawBnAC4AYgBpAG4AAICBYwBkADMAYgAyADkAMABiADUAOAAyAGYAMgAx
+ADAAOQA3ADcANQBiADgAZgAxADIANQBhAGEAMgBlADYAMABiADgAZABjADAAMABmADUANgA3ADYANQA0
+ADYAYQAwADYAMwBhAGYAYQA2AGEAMABjADYAZQAyADIAMAAzADYAZgAAb1QAaABlACAAdQBwAGQAYQB0
+AGUAIABtAGEAbgBpAGYAZQBzAHQAIABkAG8AZQBzACAAbgBvAHQAIABtAGEAdABjAGgAIAB0AGgAZQAg
+AHAAdQBiAGwAaQBzAGgAZQBkACAAYgB1AGkAbABkAC4AAICBZgA0ADkAYQA3ADgAZQAzADMANAA0ADQA
+OABjAGUAZABiAGQANABkADUAZQBmAGMANgBlADUANABiADUAYwA3AGEAOQA0AGMAOQAxADMAMQBhADcA
+NgBlAGQANQBhADUAMQBhADQANAA4ADQAMAAxADYAMQA2AGUANAA1AGUANAAAG0wAZQBnAGEAYwB5ACAA
+cABhAG4AZQBsACAAAA8uAGIAYQBjAGsAdQBwAAAZUwBlAHQAdABpAG4AZwBzAC4AaQBuAGkAABFQAHIA
+bwBmAGkAbABlAHMAAAsqAC4AaQBuAGkAAAMuAAAJLgBuAGUAdwAAUVQAaABlACAAcwBpAGcAbgBlAGQA
+IABWAGUAbAB0AHIAaQB4ACAAdQBwAGQAYQB0AGUAIABpAHMAIABpAG4AYwBvAG0AcABsAGUAdABlAC4A
+ABFWAFgAVQBQAEQAMQAAAAAAARl2AGUAbAB0AHIAaQB4AC0AdABlAHMAdAABT1QAaABlACAAcwBpAGcA
+bgBlAGQAIABWAGUAbAB0AHIAaQB4ACAAbQBhAG4AaQBmAGUAcwB0ACAAaQBzACAAaQBuAHYAYQBsAGkA
+ZAAuAAANUwBIAEEAMgA1ADYAAHNUAGgAZQAgAFYAZQBsAHQAcgBpAHgAIAB1AHAAZABhAHQAZQAgAGYA
+YQBpAGwAZQBkACAAcwBpAGcAbgBhAHQAdQByAGUAIABvAHIAIABmAGkAbABlACAAdgBlAHIAaQBmAGkA
+YwBhAHQAaQBvAG4ALgAAgP1oAHQAdABwAHMAOgAvAC8AcgBhAHcALgBnAGkAdABoAHUAYgB1AHMAZQBy
+AGMAbwBuAHQAZQBuAHQALgBjAG8AbQAvAG0AcgBzAHEAdQBpAHIAcgBlAGwANAAyADEAMwAtAHMAcABl
+AGMALwBWAGUAbAB0AHIAaQB4AC0AYQB1AHQAbwAtAHUAcABkAGEAdABlAHIALwBhADgAMQA3AGIAYwBk
+ADMAOABkAGMAOAAzAGUAOAAzAGUAMgAwAGQAYQBmADcAMwBmAGEAZAA1AGIAMgA4AGUAMABlAGEAOABh
+AGMAYQBjAC8AcAByAG8AdABlAGMAdABlAGQALwABUVQAaABlACAAdQBwAGQAYQB0AGUAIABkAG8AdwBu
+AGwAbwBhAGQAIABzAGkAegBlACAAZABvAGUAcwAgAG4AbwB0ACAAbQBhAHQAYwBoAC4AAE9UAGgAZQAg
+AHUAcABkAGEAdABlACAAZABvAHcAbgBsAG8AYQBkACAAZQB4AGMAZQBlAGQAZQBkACAAaQB0AHMAIABs
+AGkAbQBpAHQALgAAR1QAaABlACAAdQBwAGQAYQB0AGUAIABkAG8AdwBuAGwAbwBhAGQAIAB3AGEAcwAg
+AGkAbgBjAG8AbQBwAGwAZQB0AGUALgAAaUEAIABWAGUAbAB0AHIAaQB4ACAAbQBpAGcAcgBhAHQAaQBv
+AG4AIABwAGEAdABoACAAcABvAGkAbgB0AHMAIAB0AG8AIABhAG4AbwB0AGgAZQByACAAbABvAGMAYQB0
+AGkAbwBuAC4AAAMtAAEBAIKxcAA4AEYALwB4ADgAOABKAHMAbAArAEUAcQBjAGgAdgBYAHgAbgBMAFEA
+YwBKAHYAawBwAHAASgBHAHgAaQBjAEUATwBoADgAVgA2AFQAWQBWAGIASABiAFIAaQBjADcAbgBpADAA
+RQBEAHEAYwA1AGQAdwA5AFMAOQBsADgAeQBNAEcAcQB6AGkAUQA4AHcASwB2ADUAOQBkAGEARwAzAEUA
+SABiAFEAaAA5AEIAbABXAHQAQwByAGIAbwAyAFAAbgBnAG0AaABvAHQAawBuAG4AMAB1AGQAUwBtAHYA
+eQBtAFAAWQBtADMANQA1AEsAOABlADAASQB3AGQAdQBZAEIAWgBoAFMAUQByAEoAYgA4ADIARgBnADEA
+TwBaAG4AeAA5AGwASwAvAEYAVgBaAEMAMABFAG8ATwBaAHgAZABlAGUAZQBoAGwAVABNAEUAawBPAEkA
+OQBNAEkARgAwAFEATgB5AFYARQBNADUAOABmAEYASQBUAHgAcwBrAGsASwBKAEQAaABIAGEAOQBaAG0A
+NwBxAEoAOABTAGkAcgB0AEoAUABzAHUATwA4AEYAdQBSAEEAUABoAEYATwA0AGYAdwBrAE0AcwA5AG8A
+KwAyAGoATQBZAFIATgB3AGYATgAvAFYAaQB1ADMAYwBiAFoARwBpAGMAeABUAG0AcwBVAE8AYQBLAG8A
+eABwAE8AcwBtAE4AYgB5AFUATwAwAFQANgB4AGwAZQBWAHMAdAB4AHEANgBtAC8AVwBBAEUAeQBqAFcA
+OQB4AGgAQgBjADcATABRAFUAYQBuAE8AMABKAEgAegA5AGoAQQBFAGMAMwAwAE0ASgBwAFMANAArAGUA
+YwBtAEoALwBSAFEAUQA3AEgATABFAHgAWAA1AEkAMwB0AFAAeQBjAFEAPQA9AACCsXcAMgBNADAAbwA5
+ADYAVQBWAHgAdQBJAFYAcQA0AGsAVgBnAE4AUwB5AFkAYgBTAE4AbQBwAGYAcAB0AGQANgBEAEIAMgBL
+ADMAeAA0ADYAUwA2ADAAagArAHMAUAA4AGYAMQBsAHUAeABJADYANgBDAEcAUQB1AFcAQQBNAHAATABU
+AE0ATwA1AGEAZwA3AFIANwArAGMAYQBEAGoANQBDAGIAdABuAG8ASABsAHYASwBYAG0AUQBRADkAaQBa
+AE0AYgArADAAUgA3AGsAbQBZAFEAMQBSAEwAYQB4ADkAdQBPAHEAQQBRAFoAaABXAHYANwB2AEcASgBj
+AFoAcAArAGYAbAB0AHUAWgA0AE0AdwA5AHkAOQBaAFUAMwAzAHUATQBWADIAWQBSAG0AZAAxAFcATABq
+ADAAdQBHAEsAMABLAGQANwBUAFEAYwArAFQATABxAHoAUQAyAGMAcwBNAGgARQBoAGgAWgBvAFUAUQBO
+AGsANQAvAFYAUgBOAGgASgB2AFoAQgBPAEoASwBkAHkAUgBLAGUAMQBBAEcAdwBkAG0ARwBTAEQAbQBJ
+AHcANQB3AGsATgBrADEANABtAHIAVAA5AHcAYwBsAGgAUABhAGgANwBNAEMAMABBAFQAZgBvAGIAZQBk
+AEYAYgBsADgAdABoAGMASQBIAE4AUQA3AHMAMQBrADEAaQA2AFkAagBnAEMAdwBpAEoAdQBLADAAeQB1
+AGwAUgB5AHkAaAAxAGYAZQBIAGQAZwBwAGMAdAB3AEIAegBSAFUARgBZAHEARAA3AGIARQBqAGkAeQBr
+AGwAagBpAGkAUgBZAFcAcQBxAHQALwBBAFAAcABQADkASwBvADMASAAvAEYAdABaAFYAOQBkACsAaQBQ
+AGkANwB0AEsAYQBRAD0APQAACUEAUQBBAEIAAN2I3T/UtG9Alc4glG42qXsACLd6XFYZNOCJAgYOgPxo
+AHQAdABwAHMAOgAvAC8AcgBhAHcALgBnAGkAdABoAHUAYgB1AHMAZQByAGMAbwBuAHQAZQBuAHQALgBj
+AG8AbQAvAG0AcgBzAHEAdQBpAHIAcgBlAGwANAAyADEAMwAtAHMAcABlAGMALwBWAGUAbAB0AHIAaQB4
+AC0AYQB1AHQAbwAtAHUAcABkAGEAdABlAHIALwBhADgAMQA3AGIAYwBkADMAOABkAGMAOAAzAGUAOAAz
+AGUAMgAwAGQAYQBmADcAMwBmAGEAZAA1AGIAMgA4AGUAMABlAGEAOABhAGMAYQBjAC8AcAByAG8AdABl
+AGMAdABlAGQALwCAgGMAZAAzAGIAMgA5ADAAYgA1ADgAMgBmADIAMQAwADkANwA3ADUAYgA4AGYAMQAy
+ADUAYQBhADIAZQA2ADAAYgA4AGQAYwAwADAAZgA1ADYANwA2ADUANAA2AGEAMAA2ADMAYQBmAGEANgBh
+ADAAYwA2AGUAMgAyADAAMwA2AGYAgIBmADQAOQBhADcAOABlADMAMwA0ADQANAA4AGMAZQBkAGIAZAA0
+AGQANQBlAGYAYwA2AGUANQA0AGIANQBjADcAYQA5ADQAYwA5ADEAMwAxAGEANwA2AGUAZAA1AGEANQAx
+AGEANAA0ADgANAAwADEANgAxADYAZQA0ADUAZQA0AAIGCggAvnsEAAAAAAIGCARYAQAABAYdHQUFAAEI
+HQ4FAAIBDg4GAAMBDg4KBAABAQ4GAAEdBR0FBAABDg4FAAEOHQUEIAEBCAMgAAEEAAECDgQgAQEOBQAC
+Dg4OBAAAEiEDIAAOBSABHQUOBSACAQIOBQABESkNBSABAhEpBAAAEjkMBwgODg4OEiUCEj0IBQABEk0O
+BAAAEVEEIAEODgUAAgIODgMgAAoGAAMODg4OBgADAQ4ODgwHCA4ODg4ODhFREVEDBwEOBwADAg4OEWEG
+AAIdDg4OCAcFDg4OHQ4IBwAEDg4ODg4FBwIOEVEFAAEdBQ4HIAMOHQUICAUgAQ4dAwYAAgkdBQgGAAIL
+HQUICgAFARJ1CBJ1CAgEIAEBAgMGHQUFIAEBEX0IIAMCHQUOHQUTBwodBQodBR0FHQUCCBJ5EX0dAwYA
+AQERgI0GAAESgJEOBQAAEoCZBSAAEoCdBSAAEoClDSAEAQ4RgK0RgLERgLUFIAARgLkEIAARKQcAAgIR
+KREpByADAR0FCAgHIAMIHQUICBUHCBKAlRKAmRKAoRKApRKAqR0FCggGAAERgL0OBQAAEoDJBiABHQUd
+BQcHAhKAyR0FBgABEoCpDgcgAR0FEoClCQcDEoCpEoDJDgUgAg4ODgMAAAECHQUIBwIdHQUdHQUIAQAI
+AAAAAAAeAQABAFQCFldyYXBOb25FeGNlcHRpb25UaHJvd3MBUEcAAAAAAAAAAAAAbkcAAAAgAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAGBHAAAAAAAAAAAAAAAAAAAAAF9Db3JFeGVNYWluAG1zY29yZWUuZGxsAAAA
+AAD/JQAgQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACABAAAAAgAACAGAAAADgAAIAAAAAAAAAAAAAAAAAAAAEA
+AQAAAFAAAIAAAAAAAAAAAAAAAAAAAAEAAQAAAGgAAIAAAAAAAAAAAAAAAAAAAAEAAAAAAIAAAAAAAAAA
+AAAAAAAAAAAAAAEAAAAAAJAAAACgYAAAdAIAAAAAAAAAAAAAGGMAAOoBAAAAAAAAAAAAAHQCNAAAAFYA
+UwBfAFYARQBSAFMASQBPAE4AXwBJAE4ARgBPAAAAAAC9BO/+AAABAAAAAAAAAAAAAAAAAAAAAAA/AAAA
+AAAAAAQAAAABAAAAAAAAAAAAAAAAAAAARAAAAAEAVgBhAHIARgBpAGwAZQBJAG4AZgBvAAAAAAAkAAQA
+AABUAHIAYQBuAHMAbABhAHQAaQBvAG4AAAAAAAAAsATUAQAAAQBTAHQAcgBpAG4AZwBGAGkAbABlAEkA
+bgBmAG8AAACwAQAAAQAwADAAMAAwADAANABiADAAAAAsAAIAAQBGAGkAbABlAEQAZQBzAGMAcgBpAHAA
+dABpAG8AbgAAAAAAIAAAADAACAABAEYAaQBsAGUAVgBlAHIAcwBpAG8AbgAAAAAAMAAuADAALgAwAC4A
+MAAAAFAAGAABAEkAbgB0AGUAcgBuAGEAbABOAGEAbQBlAAAATABlAGcAYQBjAHkAUwBpAGcAbgBlAGQA
+SQBuAHMAdABhAGwAbAAuAGUAeABlAAAAKAACAAEATABlAGcAYQBsAEMAbwBwAHkAcgBpAGcAaAB0AAAA
+IAAAAFgAGAABAE8AcgBpAGcAaQBuAGEAbABGAGkAbABlAG4AYQBtAGUAAABMAGUAZwBhAGMAeQBTAGkA
+ZwBuAGUAZABJAG4AcwB0AGEAbABsAC4AZQB4AGUAAAA0AAgAAQBQAHIAbwBkAHUAYwB0AFYAZQByAHMA
+aQBvAG4AAAAwAC4AMAAuADAALgAwAAAAOAAIAAEAQQBzAHMAZQBtAGIAbAB5ACAAVgBlAHIAcwBpAG8A
+bgAAADAALgAwAC4AMAAuADAAAAAAAAAA77u/PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRG
+LTgiIHN0YW5kYWxvbmU9InllcyI/Pg0KPGFzc2VtYmx5IHhtbG5zPSJ1cm46c2NoZW1hcy1taWNyb3Nv
+ZnQtY29tOmFzbS52MSIgbWFuaWZlc3RWZXJzaW9uPSIxLjAiPg0KICA8YXNzZW1ibHlJZGVudGl0eSB2
+ZXJzaW9uPSIxLjAuMC4wIiBuYW1lPSJNeUFwcGxpY2F0aW9uLmFwcCIvPg0KICA8dHJ1c3RJbmZvIHht
+bG5zPSJ1cm46c2NoZW1hcy1taWNyb3NvZnQtY29tOmFzbS52MiI+DQogICAgPHNlY3VyaXR5Pg0KICAg
+ICAgPHJlcXVlc3RlZFByaXZpbGVnZXMgeG1sbnM9InVybjpzY2hlbWFzLW1pY3Jvc29mdC1jb206YXNt
+LnYzIj4NCiAgICAgICAgPHJlcXVlc3RlZEV4ZWN1dGlvbkxldmVsIGxldmVsPSJhc0ludm9rZXIiIHVp
+QWNjZXNzPSJmYWxzZSIvPg0KICAgICAgPC9yZXF1ZXN0ZWRQcml2aWxlZ2VzPg0KICAgIDwvc2VjdXJp
+)
+MgEncoded .= MgPart
+MgPart =
+(Join
+dHk+DQogIDwvdHJ1c3RJbmZvPg0KPC9hc3NlbWJseT4NCgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAwAAACANwAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAA=
+)
+MgEncoded .= MgPart
+MgBytes := 0
+DllCall("Crypt32\CryptStringToBinaryW", "Str", MgEncoded, "UInt", 0, "UInt", 1, "Ptr", 0, "UInt*", MgBytes, "Ptr", 0, "Ptr", 0)
+VarSetCapacity(MgData, MgBytes, 0)
+MgDecoded := DllCall("Crypt32\CryptStringToBinaryW", "Str", MgEncoded, "UInt", 0, "UInt", 1, "Ptr", &MgData, "UInt*", MgBytes, "Ptr", 0, "Ptr", 0)
+MgFile := MgDecoded ? FileOpen(MgHelper, "w") : ""
+MgWritten := IsObject(MgFile) ? MgFile.RawWrite(MgData, MgBytes) : 0
+if (IsObject(MgFile))
+    MgFile.Close()
+FileDelete, %MgMarker%
+if (!MgWritten || MgWritten != MgBytes) {
+    FileDelete, %MgHelper%
+    ExitApp, 3
+}
+MgQuote := Chr(34)
+RunWait, % MgQuote . MgHelper . MgQuote . " " . MgQuote . A_ScriptDir . "\." . MgQuote, %A_Temp%, Hide UseErrorLevel
+MgStatus := ErrorLevel
+FileDelete, %MgHelper%
+if (MgStatus != 0)
+    ExitApp, 4
+MgTarget := MgLocal . "\Veltrix"
 MgExe := MgTarget . "\Veltrix.exe"
-; already moved: this file only opens the new Veltrix
-if (FileExist(MgExe) && !FileExist(MgTarget . "\Veltrix.ahk")) {
-	Run, "%MgExe%", %MgTarget%, UseErrorLevel
-	ExitApp
-}
-; keep the old settings: the installer moves this folder away
-MgSave := A_Temp . "\Veltrix migrate " . A_Now
-FileCreateDir, %MgSave%
-if (FileExist(A_ScriptDir . "\Settings.ini"))
-	FileCopy, %A_ScriptDir%\Settings.ini, %MgSave%\Settings.ini, 1
-if (FileExist(A_ScriptDir . "\Profiles"))
-	FileCopyDir, %A_ScriptDir%\Profiles, %MgSave%\Profiles, 1
+Run, "%MgExe%", %MgTarget%, UseErrorLevel
+ExitApp
 
-; Always use the immutable build tag and verify the full setup before invoking it.
-MgSetup := A_Temp . "\Veltrix Setup 193 " . DllCall("GetCurrentProcessId") . ".exe"
-FileDelete, %MgSetup%
-UrlDownloadToFile, https://github.com/mrsquirrel4213-spec/Veltrix-auto-updater/releases/download/build-193/Veltrix-Setup.exe, %MgSetup%
-if (ErrorLevel || !FileExist(MgSetup)) {
-	FileDelete, %MgSetup%
-	TrayTip, Veltrix, The update download failed. Reopen Veltrix to retry., 5
-	ExitApp, 2
-}
-FileGetSize, n, %MgSetup%
-f := FileOpen(MgSetup, "r")
-if (!IsObject(f) || n != 78416896) {
-	if (IsObject(f))
-		f.Close()
-	FileDelete, %MgSetup%
-	ExitApp, 3
-}
-VarSetCapacity(bin, n, 0)
-read := f.RawRead(bin, n), f.Close()
-hash := read = n ? MgSha256(&bin, n) : ""
-VarSetCapacity(bin, 0)
-if (hash != "d22821769e86825e7be15e6d074cf5dd82ba7c35de014d6cf1fe36d6d0d203d7") {
-	FileDelete, %MgSetup%
-	ExitApp, 3
-}
-MgStart := A_Now
-TrayTip, Veltrix, Veltrix is moving to its new version - press Install in the window that opens., 5
-RunWait, "%MgSetup%", %A_Temp%, UseErrorLevel
-Loop, 20
-{
-	FileDelete, %MgSetup%
-	if (!FileExist(MgSetup))
-		break
-	Sleep, 250
-}
-if (!FileExist(MgExe))
-	ExitApp, 5
-; the old settings into the new install (Settings.ini there made only now = the new app's defaults)
-MgDst := MgTarget . "\Veltrix settings"
-FileCreateDir, %MgDst%
-MgNew := true
-if (FileExist(MgDst . "\Settings.ini")) {
-	FileGetTime, t, %MgDst%\Settings.ini, C
-	MgNew := (t >= MgStart)
-}
-if (MgNew && FileExist(MgSave . "\Settings.ini"))
-	FileCopy, %MgSave%\Settings.ini, %MgDst%\Settings.ini, 1
-if (MgNew && FileExist(MgSave . "\Profiles"))
-	FileCopyDir, %MgSave%\Profiles, %MgDst%\Profiles, 1
-FileRemoveDir, %MgSave%, 1
-ExitApp, 0
-
-MgSha256(p, n) {
-	alg := 0, out := ""
-	DllCall("bcrypt\BCryptOpenAlgorithmProvider", "Ptr*", alg, "WStr", "SHA256", "Ptr", 0, "UInt", 0)
-	VarSetCapacity(h, 32, 0)
-	DllCall("bcrypt\BCryptHash", "Ptr", alg, "Ptr", 0, "UInt", 0, "Ptr", p, "UInt", n, "Ptr", &h, "UInt", 32)
-	DllCall("bcrypt\BCryptCloseAlgorithmProvider", "Ptr", alg, "UInt", 0)
-	Loop, 32
-		out .= Format("{:02x}", NumGet(h, A_Index - 1, "UChar"))
-	return out
-}
-
-; never run: old updaters look for these before taking an update
 MgOldUpdaterMarks:
 LicGate()
 LicRecheck:
 return
 LicGate() {
 }
-
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
-; Compatibility padding for the legacy 200,000-byte update check.
 ; Compatibility padding for the legacy 200,000-byte update check.
 ; Compatibility padding for the legacy 200,000-byte update check.
 ; Compatibility padding for the legacy 200,000-byte update check.
